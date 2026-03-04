@@ -191,19 +191,3 @@ Farmer view language support:
 [ ] Simulate button → sheep moves in circle on map
 [ ] Move outside geofence → red alert + buzzer fires
 [ ] Farmer view → language switch works
-
-──────────────────────────────────────────────────────────────
- JUDGE DEMO SCRIPT (2 minutes)
-──────────────────────────────────────────────────────────────
-
-1. Show farmer view → Green screen → switch language to Hindi
-2. Scan all 5 cards (silent) → all present → stays green
-3. Reset headcount → scan only 4 → 1 MISSING → RED alert
-4. Click Simulate → sheep marker moves on map
-5. Herd crosses geofence → BOUNDARY ALERT → buzzer fires
-6. Switch to Dashboard → show map, trail, scan log
-7. Click Legal Guide → show IPC sections and compensation table
-8. Click Evidence PDF → printable theft proof document
-9. Say: "₹450 total cost. Zero internet. Zero SIM. Zero towers."
-
-==============================================================
