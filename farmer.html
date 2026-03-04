@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShepherdEye — Farmer View</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Sans', sans-serif;
+  transition: background 1.2s ease;
+  background: radial-gradient(ellipse at 50% 60%, #0d3b0d 0%, #060f06 100%);
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── Animated rings behind icon ───────────────────────── */
+.ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(34,197,94,0.12);
+  animation: ringPulse 5s ease-out infinite;
+  pointer-events: none;
+}
+.ring:nth-child(1) { width:300px; height:300px; animation-delay:0s; }
+.ring:nth-child(2) { width:500px; height:500px; animation-delay:1.2s; }
+.ring:nth-child(3) { width:700px; height:700px; animation-delay:2.4s; }
+@keyframes ringPulse {
+  0%   { opacity:0.7; transform:scale(0.6); }
+  100% { opacity:0;   transform:scale(1.6); }
+}
+
+/* ── Language bar ──────────────────────────────────────── */
+#lang-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 20px;
+  background: rgba(0,0,0,0.3);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  z-index: 100;
+}
+.lang-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.6);
+  padding: 6px 18px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.lang-btn:hover { background: rgba(255,255,255,0.15); color: white; }
+.lang-btn.active {
+  background: rgba(34,197,94,0.25);
+  border-color: rgba(34,197,94,0.6);
+  color: #86efac;
+  font-weight: 600;
+}
+
+/* ── Main icon ─────────────────────────────────────────── */
+#main-icon {
+  font-size: 110px;
+  line-height: 1;
+  margin-bottom: 28px;
+  position: relative;
+  z-index: 1;
+  transition: all 0.5s;
+  filter: drop-shadow(0 0 30px rgba(34,197,94,0.4));
+}
+
+/* ── Status text ───────────────────────────────────────── */
+#status-text {
+  font-size: 58px;
+  font-weight: 700;
+  color: white;
+  text-align: center;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 0 60px rgba(34,197,94,0.5);
+  transition: all 0.5s;
+  padding: 0 24px;
+  line-height: 1.15;
+}
+
+#sub-text {
+  font-size: 20px;
+  color: rgba(255,255,255,0.65);
+  text-align: center;
+  margin-bottom: 44px;
+  position: relative;
+  z-index: 1;
+  padding: 0 40px;
+  transition: all 0.5s;
+}
+
+/* ── Count box ─────────────────────────────────────────── */
+#count-box {
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 22px;
+  padding: 22px 60px;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 28px;
+  transition: all 0.5s;
+}
+#count-box .nums {
+  font-family: 'Space Mono', monospace;
+  font-size: 66px;
+  font-weight: 700;
+  color: white;
+  line-height: 1;
+}
+#count-box .count-lbl {
+  font-size: 14px;
+  color: rgba(255,255,255,0.55);
+  margin-top: 8px;
+  letter-spacing: 0.5px;
+}
+
+/* ── Distance badge ────────────────────────────────────── */
+#dist-badge {
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 30px;
+  padding: 10px 26px;
+  color: rgba(255,255,255,0.7);
+  font-size: 15px;
+  position: relative;
+  z-index: 1;
+  transition: all 0.5s;
+}
+
+/* ── Bottom bar ────────────────────────────────────────── */
+#bottom-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 22px;
+  background: rgba(0,0,0,0.35);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+#updated-text { font-size: 12px; color: rgba(255,255,255,0.45); }
+#admin-link {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.7);
+  padding: 7px 18px;
+  border-radius: 20px;
+  font-size: 12px;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+#admin-link:hover { background: rgba(255,255,255,0.2); color: white; }
+
+/* ── Alert state overrides ─────────────────────────────── */
+body.alert-mode {
+  background: radial-gradient(ellipse at 50% 60%, #4a0d0d 0%, #1a0505 100%);
+}
+body.alert-mode .ring {
+  border-color: rgba(239,68,68,0.15);
+}
+body.alert-mode #main-icon {
+  filter: drop-shadow(0 0 30px rgba(239,68,68,0.6));
+}
+body.alert-mode #status-text {
+  text-shadow: 0 0 60px rgba(239,68,68,0.6);
+}
+
+/* ── Pulse animation ───────────────────────────────────── */
+@keyframes pulse {
+  0%,100% { transform: scale(1); }
+  50%      { transform: scale(1.1); }
+}
+.pulsing { animation: pulse 1.1s ease-in-out infinite; }
+
+/* ── Screen flash on new alert ─────────────────────────── */
+@keyframes screenFlash {
+  0%,100% { opacity:1; }
+  30%     { opacity:0.5; }
+}
+.flashing { animation: screenFlash 0.6s ease 3; }
+
+/* ── Offline overlay ───────────────────────────────────── */
+#offline {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(10px);
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  z-index: 500;
+  color: white;
+}
+#offline .off-icon { font-size: 56px; }
+#offline .off-text { font-size: 20px; color: rgba(255,255,255,0.7); }
+</style>
+</head>
+<body>
+
+<!-- Rings -->
+<div class="ring"></div>
+<div class="ring"></div>
+<div class="ring"></div>
+
+<!-- Language Bar -->
+<div id="lang-bar">
+  <button class="lang-btn active" onclick="setLang('kn', this)">ಕನ್ನಡ</button>
+  <button class="lang-btn"        onclick="setLang('hi', this)">हिंदी</button>
+  <button class="lang-btn"        onclick="setLang('te', this)">తెలుగు</button>
+  <button class="lang-btn"        onclick="setLang('ta', this)">தமிழ்</button>
+  <button class="lang-btn"        onclick="setLang('en', this)">English</button>
+</div>
+
+<!-- Main Content -->
+<div id="main-icon">🐑</div>
+<div id="status-text">ಲೋಡ್ ಆಗುತ್ತಿದೆ...</div>
+<div id="sub-text">ದಯವಿಟ್ಟು ನಿರೀಕ್ಷಿಸಿ</div>
+
+<div id="count-box">
+  <div class="nums">
+    <span id="scanned">—</span> / <span id="total">—</span>
+  </div>
+  <div class="count-lbl" id="count-lbl">ಕುರಿಗಳ ಲೆಕ್ಕ</div>
+</div>
+
+<div id="dist-badge">📍 —</div>
+
+<!-- Bottom Bar -->
+<div id="bottom-bar">
+  <span id="updated-text">—</span>
+  <a href="/" id="admin-link">Admin Dashboard →</a>
+</div>
+
+<!-- Offline Overlay -->
+<div id="offline">
+  <div class="off-icon">📡</div>
+  <div class="off-text" id="offline-text">ಸಂಪರ್ಕ ಇಲ್ಲ</div>
+</div>
+
+<script>
+const T = {
+  kn: {
+    loading:   'ಲೋಡ್ ಆಗುತ್ತಿದೆ...',
+    wait:      'ದಯವಿಟ್ಟು ನಿರೀಕ್ಷಿಸಿ',
+    safe:      'ಸುರಕ್ಷಿತ',
+    all_safe:  'ಎಲ್ಲಾ ಕುರಿಗಳು ಸರಿಯಾಗಿದ್ದಾರೆ',
+    no_gps:    'GPS ಸಂಪರ್ಕ ಇಲ್ಲ',
+    alert:     'ಎಚ್ಚರಿಕೆ!',
+    border:    'ಗಡಿ ದಾಟಿದೆ!',
+    missing_n: 'ಕುರಿ ಕಾಣೆ!',
+    tamper:    'ಕಾಲರ್ ತೆಗೆದಿದ್ದಾರೆ!',
+    count:     'ಕುರಿಗಳ ಲೆಕ್ಕ',
+    updated:   'ಅಪ್‌ಡೇಟ್',
+    from_home: 'ಮನೆಯಿಂದ',
+    offline:   'ಸಂಪರ್ಕ ಇಲ್ಲ',
+  },
+  hi: {
+    loading:   'लोड हो रहा है...',
+    wait:      'कृपया प्रतीक्षा करें',
+    safe:      'सुरक्षित',
+    all_safe:  'सभी भेड़ें सुरक्षित हैं',
+    no_gps:    'GPS संकेत नहीं',
+    alert:     'सावधान!',
+    border:    'सीमा पार हो गई!',
+    missing_n: 'भेड़ गायब!',
+    tamper:    'कॉलर हटाया गया!',
+    count:     'भेड़ों की गिनती',
+    updated:   'अपडेट',
+    from_home: 'घर से',
+    offline:   'कनेक्शन नहीं',
+  },
+  te: {
+    loading:   'లోడ్ అవుతోంది...',
+    wait:      'దయచేసి వేచి ఉండండి',
+    safe:      'సురక్షితం',
+    all_safe:  'అన్ని గొర్రెలు సురక్షితంగా ఉన్నాయి',
+    no_gps:    'GPS సంకేతం లేదు',
+    alert:     'హెచ్చరిక!',
+    border:    'సరిహద్దు దాటింది!',
+    missing_n: 'గొర్రె కనిపించడం లేదు!',
+    tamper:    'కాలర్ తీసివేయబడింది!',
+    count:     'గొర్రెల లెక్క',
+    updated:   'అప్‌డేట్',
+    from_home: 'ఇంటి నుండి',
+    offline:   'కనెక్షన్ లేదు',
+  },
+  ta: {
+    loading:   'ஏற்றுகிறது...',
+    wait:      'தயவுசெய்து காத்திருங்கள்',
+    safe:      'பாதுகாப்பானது',
+    all_safe:  'அனைத்து ஆடுகளும் பாதுகாப்பாக உள்ளன',
+    no_gps:    'GPS சிக்னல் இல்லை',
+    alert:     'எச்சரிக்கை!',
+    border:    'எல்லை தாண்டியது!',
+    missing_n: 'ஆடு காணவில்லை!',
+    tamper:    'கழுத்தணி அகற்றப்பட்டது!',
+    count:     'ஆடுகளின் எண்ணிக்கை',
+    updated:   'புதுப்பிக்கப்பட்டது',
+    from_home: 'வீட்டிலிருந்து',
+    offline:   'இணைப்பு இல்லை',
+  },
+  en: {
+    loading:   'Loading...',
+    wait:      'Please wait',
+    safe:      'SAFE',
+    all_safe:  'All sheep are safe',
+    no_gps:    'No GPS signal',
+    alert:     'ALERT!',
+    border:    'Boundary breached!',
+    missing_n: 'Sheep missing!',
+    tamper:    'Collar tampered!',
+    count:     'Sheep count',
+    updated:   'Updated',
+    from_home: 'from home',
+    offline:   'Connection lost',
+  },
+};
+
+let lang = 'kn';
+let prevAlert = false;
+let audioCtx  = null;
+
+function setLang(l, btn) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('count-lbl').textContent   = T[l].count;
+  document.getElementById('offline-text').textContent = T[l].offline;
+}
+
+function beep(freq, ms) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + ms / 1000);
+    o.start(); o.stop(audioCtx.currentTime + ms / 1000);
+  } catch(e) {}
+}
+
+function playAlert() {
+  beep(880, 280);
+  setTimeout(() => beep(660, 280), 350);
+  setTimeout(() => beep(880, 280), 700);
+}
+
+function playClear() {
+  beep(440, 500);
+}
+
+async function update() {
+  const offline = document.getElementById('offline');
+  try {
+    const res = await fetch('/api/state');
+    if (!res.ok) throw new Error();
+    const d = await res.json();
+    const t = T[lang];
+
+    offline.style.display = 'none';
+
+    const body   = document.body;
+    const icon   = document.getElementById('main-icon');
+    const status = document.getElementById('status-text');
+    const sub    = document.getElementById('sub-text');
+    const dist   = document.getElementById('dist-badge');
+    const badge  = document.getElementById('updated-text');
+
+    document.getElementById('scanned').textContent = d.total_scanned;
+    document.getElementById('total').textContent   = d.total_registered;
+    badge.textContent = t.updated + ': ' + (d.gps_updated || '—');
+
+    // Distance badge
+    if (d.gps_valid) {
+      dist.textContent = `📍 ${d.distance_m}m ${t.from_home}`;
+    } else {
+      dist.textContent = `📡 ${t.no_gps}`;
+    }
+
+    if (d.alert) {
+      body.classList.add('alert-mode');
+      icon.classList.add('pulsing');
+
+      if (d.tamper_alert) {
+        icon.textContent   = '⚠️';
+        status.textContent = t.tamper;
+        sub.textContent    = 'Signal lost — possible removal';
+      } else if (d.geofence_alert) {
+        icon.textContent   = '🚨';
+        status.textContent = t.alert;
+        sub.textContent    = `${t.border} (${d.distance_m}m)`;
+      } else if (d.missing_sheep.length > 0) {
+        icon.textContent   = '❗';
+        status.textContent = `${d.missing_sheep.length} ${t.missing_n}`;
+        sub.textContent    = d.missing_sheep.slice(0, 2).join(', ');
+      }
+
+      if (!prevAlert) {
+        playAlert();
+        body.classList.add('flashing');
+        setTimeout(() => body.classList.remove('flashing'), 2000);
+      }
+      prevAlert = true;
+
+    } else {
+      body.classList.remove('alert-mode');
+      icon.classList.remove('pulsing');
+      icon.textContent   = '🐑';
+      status.textContent = t.safe;
+      sub.textContent    = d.gps_valid ? t.all_safe : t.no_gps;
+
+      if (prevAlert) playClear();
+      prevAlert = false;
+    }
+
+  } catch(e) {
+    offline.style.display = 'flex';
+  }
+}
+
+update();
+setInterval(update, 3000);
+
+document.body.addEventListener('click', () => {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}, { once: true });
+</script>
+</body>
+</html>
